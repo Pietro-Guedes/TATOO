@@ -198,26 +198,26 @@ app.delete("/clientes/:id", async (req, res) => {
 app.get("/projetos", (req, res) => mostrarProjetos(req, res));
 
 app.post("/projetos", async (req, res) => {
-  const { cliente_id, nome, estilo, local_corpo } = req.body;
+  const { cliente_id, estilo, local_corpo } = req.body;
   if (!cliente_id) {
     return mostrarProjetos(req, res, "Cliente ID é obrigatório.");
   }
   await db.query(
-    "INSERT INTO projetos (cliente_id, nome, estilo, local_corpo) VALUES (?, ?, ?, ?)",
-    [cliente_id, nome, estilo, local_corpo],
+    "INSERT INTO projetos (cliente_id, estilo, local_corpo) VALUES (?, ?, ?)",
+    [cliente_id, estilo, local_corpo || null],
   );
   res.redirect("/projetos");
 });
 
 app.put("/projetos/:id", async (req, res) => {
-  const { cliente_id, nome, estilo, local_corpo } = req.body;
+  const { cliente_id, estilo, local_corpo } = req.body;
 
   if (!cliente_id)
     return mostrarProjetos(req, res, "ID do cliente é obrigatório.");
 
   await db.query(
-    "UPDATE projetos SET cliente_id = ?, nome = ?, estilo = ?, local_corpo = ? WHERE id = ?",
-    [cliente_id, nome, estilo, local_corpo || null, req.params.id],
+    "UPDATE projetos SET cliente_id = ?, estilo = ?, local_corpo = ? WHERE id = ?",
+    [cliente_id, estilo, local_corpo || null, req.params.id],
   );
   res.redirect("/projetos");
 });
@@ -236,16 +236,20 @@ app.delete("/projetos/:id", async (req, res) => {
 
 app.get("/sessoes", async (req, res) => {
   const [lista] = await db.query(
-    "SELECT sessoes.*, projetos.estilo, projetos.local_corpo, clientes.nome AS cliente_nome FROM sessoes JOIN projetos ON projetos.id = sessoes.projeto_id JOIN clientes ON clientes.id = projetos.cliente_id ORDER BY data_sessoes",
+    "SELECT sessoes.*, projetos.estilo, projetos.local_corpo, clientes.nome AS cliente_nome FROM sessoes JOIN projetos ON projetos.id = sessoes.projeto_id JOIN clientes ON clientes.id = projetos.cliente_id ORDER BY sessoes.data_sessao",
   );
 
   const [projetos] = await db.query("SELECT * FROM projetos");
 
-  const sessoes = lista.map((a) => ({
-    ...a,
-    data_br: new Date(a.data_sessao).toLocaleString("pt-BR"),
-    data_input: a.data_sessao.slice(0, 16).replace(" ", "T"),
-  }));
+  const sessoes = lista.map((a) => {
+    const [data, hora] = a.data_sessao.split(" ");
+    const [ano, mes, dia] = data.split("-");
+    return {
+      ...a,
+      data_br: `${dia}/${mes}/${ano} ${hora.slice(0, 5)}`,
+      data_input: a.data_sessao.slice(0, 16).replace(" ", "T"),
+    };
+  });
   res.send(mostrar("sessoes", { sessoes, projetos }));
 });
 

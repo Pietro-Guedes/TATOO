@@ -10,15 +10,15 @@
     <p><a href="/principal"> Voltar </a></p>
     <table border="1">
       <tr>
-        <th>Nome</th>
         <th>Estilo</th>
+        <th>Local do corpo</th>
         <th>Cliente</th>
         <th></th>
       </tr>
       {{#projetos}}
       <tr>
-        <td>{{nome}}</td>
         <td>{{estilo}}</td>
+        <td>{{local_corpo}}</td>
         <td>{{cliente_id}}</td>
         <td>
           <a href="/projetos?editar={{id}}">Editar</a>
@@ -49,16 +49,16 @@
 
       <input
         type="text"
-        name="nome"
-        placeholder="Nome"
-        value="{{form.nome}}"
+        name="estilo"
+        placeholder="Estilo"
+        value="{{form.estilo}}"
         required
       />
       <input
         type="text"
-        name="estilo"
-        placeholder="Estilo"
-        value="{{form.estilo}}"
+        name="local_corpo"
+        placeholder="Local do corpo"
+        value="{{form.local_corpo}}"
       />
       <button>
         {{#editando}} Salvar {{/editando}} {{^editando}} Cadastrar {{/editando}}
